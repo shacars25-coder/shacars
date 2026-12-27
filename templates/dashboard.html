@@ -15,6 +15,17 @@
     <div class="stat"><span class="stat-icon">⌁</span><div><small>DOCUMENT STORAGE</small><strong>4 types</strong></div></div>
 </div>
 
+<!-- எப்போதும் மேலே தெரியும் Vehicle Search Panel -->
+<div style="margin: 18px 0; display: flex; gap: 10px; align-items: center;">
+    <input 
+        type="text" 
+        id="vehicleSearchInput" 
+        onkeyup="searchVehicle()" 
+        placeholder="🔍 வண்டி நம்பர் அல்லது கஸ்டமர் பெயரை டைப் செய்யவும் (எ.கா: TN 23 3595)..." 
+        style="width: 100%; padding: 14px 16px; border-radius: 10px; border: 1px solid #38bdf8; background: #0f172a; color: #ffffff; font-size: 15px; outline: none;"
+    >
+</div>
+
 <section class="section-title">
     <div>
         <h2>Vehicle records</h2>
@@ -23,18 +34,6 @@
 </section>
 
 {% if vehicles %}
-
-<!-- Vehicle Number & Customer Search Panel -->
-<div style="margin: 16px 0; display: flex; gap: 10px; align-items: center;">
-    <input 
-        type="text" 
-        id="vehicleSearchInput" 
-        onkeyup="searchVehicle()" 
-        placeholder="🔍 வண்டி நம்பர் அல்லது கஸ்டமர் பெயரை டைப் செய்யவும் (எ.கா: TN 23 3595)..." 
-        style="width: 100%; padding: 14px 16px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #ffffff; font-size: 15px; outline: none;"
-    >
-</div>
-
 <section class="panel sales-register">
     <h2>Customer & Sales Register</h2>
     <p class="muted">Buyer details and payment summary for saved vehicles.</p>
@@ -87,6 +86,14 @@
     </a>
     {% endfor %}
 </div>
+{% else %}
+<div class="empty panel">
+    <div class="empty-icon">＋</div>
+    <h3>No vehicles added yet</h3>
+    <p class="muted">Create your first vehicle record to get started.</p>
+    <a class="btn" href="{{ url_for('add_vehicle') }}">Add first vehicle</a>
+</div>
+{% endif %}
 
 <script>
 function searchVehicle() {
@@ -110,13 +117,4 @@ function searchVehicle() {
     });
 }
 </script>
-
-{% else %}
-<div class="empty panel">
-    <div class="empty-icon">＋</div>
-    <h3>No vehicles added yet</h3>
-    <p class="muted">Create your first vehicle record to get started.</p>
-    <a class="btn" href="{{ url_for('add_vehicle') }}">Add first vehicle</a>
-</div>
-{% endif %}
 {% endblock %}
