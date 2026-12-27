@@ -1,4 +1,122 @@
-{% extends "base.html" %}{% block content %}<section class="page-head"><div><div class="eyebrow">CONTROL CENTER / OVERVIEW</div><h1>Vehicle <span class="cyan">Dashboard</span></h1><p class="muted">Your records, customer details and documents in one place.</p></div><a class="btn" href="{{ url_for('add_vehicle') }}">＋ Add vehicle</a></section>
-<div class="stats"><div class="stat"><span class="stat-icon">▣</span><div><small>TOTAL VEHICLES</small><strong>{{ total }}</strong></div></div><div class="stat"><span class="stat-icon">◈</span><div><small>PRIVATE WORKSPACE</small><strong>Active</strong></div></div><div class="stat"><span class="stat-icon">⌁</span><div><small>DOCUMENT STORAGE</small><strong>4 types</strong></div></div></div>
-<section class="section-title"><div><h2>Vehicle records</h2><p class="muted">Latest saved entries</p></div></section>
-{% if vehicles %}<section class="panel sales-register"><h2>Customer & Sales Register</h2><p class="muted">Buyer details and payment summary for saved vehicles.</p><div class="table-scroll"><table><thead><tr><th>Customer</th><th>Phone</th><th>Vehicle</th><th>Sale date</th><th>Selling price</th><th>Advance</th><th>Balance</th></tr></thead><tbody>{% for v in vehicles %}<tr><td><a href="{{ url_for('vehicle_detail', vehicle_id=v.id) }}">{{ v.buyer_name or '—' }}</a></td><td>{{ v.buyer_phone or '—' }}</td><td>{{ v.registration }} · {{ v.make }} {{ v.model }}</td><td>{{ v.sale_date or '—' }}</td><td>₹{{ v.sale_price or '—' }}</td><td>₹{{ v.advance_amount or '—' }}</td><td>₹{{ v.balance_amount or '—' }}</td></tr>{% endfor %}</tbody></table></div></section><div class="vehicle-grid">{% for v in vehicles %}<a class="vehicle-card" href="{{ url_for('vehicle_detail', vehicle_id=v.id) }}"><div class="vehicle-visual">{% if v.photo_file %}<img src="{{ url_for('private_file', filename=v.photo_file) }}" alt="Vehicle photo">{% else %}<div class="mini-car"><span></span></div>{% endif %}<span class="tag">{{ v.registration }}</span></div><div class="vehicle-info"><h3>{{ v.make }} {{ v.model }}</h3><p>{{ v.year or 'Year not set' }} · {{ v.fuel or 'Fuel not set' }}</p><div class="card-foot"><span>View record</span><b>↗</b></div></div></a>{% endfor %}</div>{% else %}<div class="empty panel"><div class="empty-icon">＋</div><h3>No vehicles added yet</h3><p class="muted">Create your first vehicle record to get started.</p><a class="btn" href="{{ url_for('add_vehicle') }}">Add first vehicle</a></div>{% endif %}{% endblock %}
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+    <div>
+        <div class="eyebrow">CONTROL CENTER / OVERVIEW</div>
+        <h1>Vehicle <span class="cyan">Dashboard</span></h1>
+        <p class="muted">Your records, customer details and documents in one place.</p>
+    </div>
+    <a class="btn" href="{{ url_for('add_vehicle') }}">＋ Add vehicle</a>
+</section>
+
+<div class="stats">
+    <div class="stat"><span class="stat-icon">▣</span><div><small>TOTAL VEHICLES</small><strong>{{ total }}</strong></div></div>
+    <div class="stat"><span class="stat-icon">◈</span><div><small>PRIVATE WORKSPACE</small><strong>Active</strong></div></div>
+    <div class="stat"><span class="stat-icon">⌁</span><div><small>DOCUMENT STORAGE</small><strong>4 types</strong></div></div>
+</div>
+
+<section class="section-title">
+    <div>
+        <h2>Vehicle records</h2>
+        <p class="muted">Latest saved entries</p>
+    </div>
+</section>
+
+{% if vehicles %}
+
+<!-- Vehicle Number & Customer Search Panel -->
+<div style="margin: 16px 0; display: flex; gap: 10px; align-items: center;">
+    <input 
+        type="text" 
+        id="vehicleSearchInput" 
+        onkeyup="searchVehicle()" 
+        placeholder="🔍 வண்டி நம்பர் அல்லது கஸ்டமர் பெயரை டைப் செய்யவும் (எ.கா: TN 23 3595)..." 
+        style="width: 100%; padding: 14px 16px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #ffffff; font-size: 15px; outline: none;"
+    >
+</div>
+
+<section class="panel sales-register">
+    <h2>Customer & Sales Register</h2>
+    <p class="muted">Buyer details and payment summary for saved vehicles.</p>
+    <div class="table-scroll">
+        <table id="recordsTable">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Vehicle</th>
+                    <th>Sale date</th>
+                    <th>Selling price</th>
+                    <th>Advance</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in vehicles %}
+                <tr>
+                    <td><a href="{{ url_for('vehicle_detail', vehicle_id=v.id) }}">{{ v.buyer_name or '—' }}</a></td>
+                    <td>{{ v.buyer_phone or '—' }}</td>
+                    <td>{{ v.registration }} · {{ v.make }} {{ v.model }}</td>
+                    <td>{{ v.sale_date or '—' }}</td>
+                    <td>₹{{ v.sale_price or '—' }}</td>
+                    <td>₹{{ v.advance_amount or '—' }}</td>
+                    <td>₹{{ v.balance_amount or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="vehicle-grid" id="vehicleGrid">
+    {% for v in vehicles %}
+    <a class="vehicle-card" href="{{ url_for('vehicle_detail', vehicle_id=v.id) }}">
+        <div class="vehicle-visual">
+            {% if v.photo_file %}
+            <img src="{{ url_for('private_file', filename=v.photo_file) }}" alt="Vehicle photo">
+            {% else %}
+            <div class="mini-car"><span></span></div>
+            {% endif %}
+            <span class="tag">{{ v.registration }}</span>
+        </div>
+        <div class="vehicle-info">
+            <h3>{{ v.make }} {{ v.model }}</h3>
+            <p>{{ v.year or 'Year not set' }} · {{ v.fuel or 'Fuel not set' }}</p>
+            <div class="card-foot"><span>View record</span><b>↗</b></div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<script>
+function searchVehicle() {
+    let input = document.getElementById("vehicleSearchInput").value.toUpperCase().replace(/\s+/g, '');
+    
+    let table = document.getElementById("recordsTable");
+    if (table) {
+        let tr = table.getElementsByTagName("tr");
+        for (let i = 1; i < tr.length; i++) {
+            let rowText = tr[i].textContent || tr[i].innerText;
+            let cleanRowText = rowText.toUpperCase().replace(/\s+/g, '');
+            tr[i].style.display = (cleanRowText.indexOf(input) > -1) ? "" : "none";
+        }
+    }
+
+    let cards = document.querySelectorAll("#vehicleGrid .vehicle-card");
+    cards.forEach(function(card) {
+        let cardText = card.textContent || card.innerText;
+        let cleanCardText = cardText.toUpperCase().replace(/\s+/g, '');
+        card.style.display = (cleanCardText.indexOf(input) > -1) ? "" : "none";
+    });
+}
+</script>
+
+{% else %}
+<div class="empty panel">
+    <div class="empty-icon">＋</div>
+    <h3>No vehicles added yet</h3>
+    <p class="muted">Create your first vehicle record to get started.</p>
+    <a class="btn" href="{{ url_for('add_vehicle') }}">Add first vehicle</a>
+</div>
+{% endif %}
+{% endblock %}
