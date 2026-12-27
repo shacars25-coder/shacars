@@ -13,13 +13,12 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_DIR = "/tmp/uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-# templates மற்றும் static ஃபோல்டர்களின் முழுப் பாதையை நேரடியாகக் கொடுத்துள்ளோம்
 app = Flask(
     __name__,
     template_folder=os.path.join(BASE_DIR, "templates"),
     static_folder=os.path.join(BASE_DIR, "static")
 )
-app.config["SECRET_KEY"] = os.environ.get("SHACARS_SECRET_KEY", "change-this-secret-before-live-use")
+app.config["SECRET_KEY"] = os.environ.get("SHACARS_SECRET_KEY", "shacars-secret-key-987654321")
 
 # SQLite டேட்டாபேஸையும் /tmp ஃபோல்டருக்கு மாற்றியுள்ளோம்
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:////tmp/shacars.db"
@@ -91,10 +90,10 @@ def save_upload(field):
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = os.environ.get("SHACARS_USERNAME", "owner")
+        username = os.environ.get("SHACARS_USERNAME", "sha hina")
         password_hash = os.environ.get("SHACARS_PASSWORD_HASH")
-        password_ok = check_password_hash(password_hash, request.form["password"]) if password_hash else request.form["password"] == "ChangeMe123!"
-        if request.form["username"] == username and password_ok:
+        password_ok = check_password_hash(password_hash, request.form["password"]) if password_hash else request.form["password"] == "sha0025"
+        if request.form["username"].strip() == username and password_ok:
             session["logged_in"] = True
             session.permanent = True
             return redirect(url_for("dashboard"))
