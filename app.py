@@ -13,7 +13,12 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_DIR = "/tmp/uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-app = Flask(__name__)
+# templates மற்றும் static ஃபோல்டர்களின் முழுப் பாதையை நேரடியாகக் கொடுத்துள்ளோம்
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "templates"),
+    static_folder=os.path.join(BASE_DIR, "static")
+)
 app.config["SECRET_KEY"] = os.environ.get("SHACARS_SECRET_KEY", "change-this-secret-before-live-use")
 
 # SQLite டேட்டாபேஸையும் /tmp ஃபோல்டருக்கு மாற்றியுள்ளோம்
