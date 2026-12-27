@@ -8,12 +8,16 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from flask_sqlalchemy import SQLAlchemy
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
+
+# Vercel-ல் /tmp ஃபோல்டரில் மட்டுமே எழுத முடியும்
+UPLOAD_DIR = "/tmp/uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SHACARS_SECRET_KEY", "change-this-secret-before-live-use")
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(BASE_DIR, "shacars.db")
+
+# SQLite டேட்டாபேஸையும் /tmp ஃபோல்டருக்கு மாற்றியுள்ளோம்
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:////tmp/shacars.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["UPLOAD_FOLDER"] = UPLOAD_DIR
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
@@ -75,6 +79,7 @@ def save_upload(field):
         raise ValueError(f"Invalid file type for {field}.")
     safe = secure_filename(f.filename)
     name = f"{secrets.token_hex(12)}_{safe}"
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     f.save(os.path.join(app.config["UPLOAD_FOLDER"], name))
     return name
 
@@ -83,7 +88,6 @@ def login():
     if request.method == "POST":
         username = os.environ.get("SHACARS_USERNAME", "owner")
         password_hash = os.environ.get("SHACARS_PASSWORD_HASH")
-        # First-run default password is intentionally temporary; change before deployment.
         password_ok = check_password_hash(password_hash, request.form["password"]) if password_hash else request.form["password"] == "ChangeMe123!"
         if request.form["username"] == username and password_ok:
             session["logged_in"] = True
@@ -191,7 +195,6 @@ def delete_vehicle(vehicle_id):
 @app.route("/files/<path:filename>")
 @login_required
 def private_file(filename):
-    # All uploaded documents are served only after owner login.
     return send_from_directory(app.config["UPLOAD_FOLDER"], filename, as_attachment=False)
 
 with app.app_context():
